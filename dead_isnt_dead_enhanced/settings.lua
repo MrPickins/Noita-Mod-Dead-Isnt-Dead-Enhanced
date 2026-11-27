@@ -533,6 +533,85 @@ local function expand_terms(str)
     return (str:gsub("{(%w+)}", game_term))
 end
 
+-- AI generated helper function to wrap long description text into multiple lines based on character width units
+local function wrap_description(str, max_units)
+    if not str or str:find("\n", 1, true) then
+        return str
+    end
+
+    local lines = {}
+    local line = ""
+    local units = 0
+
+    -- Iterate through UTF-8 characters (ASCII = 1 unit, CJK/multi-byte = 1.8 units)
+    local i = 1
+    local len = #str
+    local tokens = {}
+    local current_word = ""
+
+    while i <= len do
+        local byte = str:byte(i)
+        local char_len = 1
+        local is_cjk = false
+
+        if byte >= 0xF0 then
+            char_len = 4
+            is_cjk = true
+        elseif byte >= 0xE0 then
+            char_len = 3
+            is_cjk = true
+        elseif byte >= 0xC2 then
+            char_len = 2
+        end
+
+        local ch = str:sub(i, i + char_len - 1)
+        if ch == " " then
+            if current_word ~= "" then
+                table.insert(tokens, { text = current_word, is_space = false, cjk = false })
+                current_word = ""
+            end
+            table.insert(tokens, { text = " ", is_space = true, cjk = false })
+        elseif is_cjk then
+            if current_word ~= "" then
+                table.insert(tokens, { text = current_word, is_space = false, cjk = false })
+                current_word = ""
+            end
+            table.insert(tokens, { text = ch, is_space = false, cjk = true })
+        else
+            current_word = current_word .. ch
+        end
+
+        i = i + char_len
+    end
+
+    if current_word ~= "" then
+        table.insert(tokens, { text = current_word, is_space = false, cjk = false })
+    end
+
+    for _, tok in ipairs(tokens) do
+        local tok_units = tok.cjk and 1.8 or #tok.text
+        if units + tok_units > max_units and line ~= "" then
+            table.insert(lines, line)
+            line = ""
+            units = 0
+            if tok.is_space then
+                tok_units = 0
+            end
+        end
+        if not (line == "" and tok.is_space) then
+            line = line .. tok.text
+            units = units + tok_units
+        end
+    end
+
+    if line ~= "" then
+        table.insert(lines, line)
+    end
+
+    return table.concat(lines, "\n")
+end
+
+
 local function T(key)
     local lang = GameTextGet("$current_language")
     local str
@@ -541,8 +620,13 @@ local function T(key)
     else
         str = translations["English"][key] or key
     end
-    return expand_terms(str)
+    str = expand_terms(str)
+    if key:sub(-5) == "_desc" then
+        str = wrap_description(str, 68)
+    end
+    return str
 end
+
 
 if ModIsEnabled("cheatgui") then
     -- Try not to interfere with the "Back" button on CheatGUI
@@ -610,8 +694,12 @@ function SetRespawnResetGUINotification(mod_id, gui, in_main_menu, im_id, settin
         local current_frame = GameGetFrameNum and GameGetFrameNum() or 0  
         -- Display the message for 30 frames (i.e., .5 sec after the menu closes)
         if current_frame < (last_reset_frame + 30) and current_frame >= last_reset_frame then
+            local msg = T("spawn_reset")
+            local text_width = GuiGetTextDimensions(gui, msg)
+            -- Anchor the right edge of the text to x = 260
+            local right_edge_x = 260
             GuiColorSetForNextWidget(gui, 0.0, 1.0, 0.0, 1.0)
-            GuiText(gui, 85, -11, T("spawn_reset"))
+            GuiText(gui, right_edge_x - text_width, -11, msg)
         else
             show_reset_respawn_message = false
             last_reset_frame = -1

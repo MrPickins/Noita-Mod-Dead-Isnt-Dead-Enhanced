@@ -1,5 +1,5 @@
 -- Dead Isn't Dead: Enhanced
--- Version 1.8
+-- Version 1.9
 
 -- Thanks to qm for creating the original Dead Isn't Dead mod. Without it, i'd never have experienced so much of the game
 -- Per qm's discussion post on the Dead Isn't Dead Steam Workshop page, the original has an implied MIT license, so consider this mod to have the same license
