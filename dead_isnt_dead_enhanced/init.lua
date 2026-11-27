@@ -16,13 +16,6 @@ local PENDING_UPDATE_AFTER_POLY_DEATH_GLOBAL = "dead_isnt_dead_enhanced._pending
 local MOD_ENABLE_TINKER = "dead_isnt_dead_enhanced.enable_tinker"
 local MOD_REMOVE_TINKER_PERK_FROM_DECK = "dead_isnt_dead_enhanced.remove_tinker_perk_from_deck"
 local MOD_ADDITIONAL_CHECKPOINTS = "dead_isnt_dead_enhanced.additional_checkpoints"
-local RESPAWN_MESSAGES = {
-	"But you're better now.",
-	"Let's get you fixed up.",
-	"Take a deep breath.",
-	"Oooh! What in blazes...?",
-	"Ouch, that hurt!"
-}
 local DEFAULT_NEW_LIFE_HP = 100.0 / 25 -- Noita scales HP by 1/25 for internal storage
 local MIN_NEW_LIFE_MAX_HP = 10.0 / 25 -- Lowest the max HP can be reduced to on death, regardless of the "Lose Max Health on Death" Mod Setting
 local DEFAULT_GUI_X = 20
@@ -43,6 +36,20 @@ local _gui = nil
 
 
 ---- Helper functions
+
+local function RegisterTranslations()
+	local vanilla_csv = ModTextFileGetContent("data/translations/common.csv")
+	local mod_csv = ModTextFileGetContent("mods/dead_isnt_dead_enhanced/files/translations.csv")
+	if vanilla_csv and mod_csv then
+		-- Strip the header row from mod_csv
+		local rows = mod_csv:gsub("^[^\n]*\n", "")
+		-- Ensure vanilla_csv ends with a newline before appending
+		if vanilla_csv:sub(-1) ~= "\n" then
+			vanilla_csv = vanilla_csv .. "\n"
+		end
+		ModTextFileSetContent("data/translations/common.csv", vanilla_csv .. rows)
+	end
+end
 
 local function DefaultGuiX()
     return DEFAULT_GUI_X + DEFAULT_GUI_OFFSET_X
@@ -319,7 +326,10 @@ local function HandleDeathEvent(player_id)
 	-- Ensure the player isn't stuck in terrain? (From original Dead Isn't Dead code)
 	EntityLoad("data/entities/misc/matter_eater.xml", respawn_position_x, respawn_position_y)
 
-	GamePrintImportant("You have died.", RESPAWN_MESSAGES[Random(1, #RESPAWN_MESSAGES)] .."\nLives Remaining: " .. GetRemainingLivesString(remaining_lives))
+	GamePrintImportant(
+		GameTextGet("$dead_isnt_dead_enhanced_you_died"),
+		GameTextGet("$dead_isnt_dead_enhanced_death_desc", GetRemainingLivesString(remaining_lives))
+	)
 
 	-- If player is poly, set flag to update their statuses again after they revert
 	local is_poly_string = tostring(IsPlayerPolymorphed(player_id))
@@ -374,6 +384,7 @@ end
 -- Engine Event Handlers
 
 function OnModInit()
+	RegisterTranslations()
     ModLuaFileAppend("data/scripts/perks/perk_reroll_init.lua", "mods/dead_isnt_dead_enhanced/files/scripts/perk_reroll_init_append.lua")
 	ModLuaFileAppend("data/scripts/biomes/mountain/mountain_left_stub.lua", "mods/dead_isnt_dead_enhanced/files/scripts/mountain_left_stub_append.lua")
 	if ModSettingGet(MOD_ADDITIONAL_CHECKPOINTS) then
@@ -443,7 +454,8 @@ function OnWorldPostUpdate()
 	end
 
 	local remaining_lives = GetRemainingLives()
-    GuiText(_gui, _gui_x, _gui_y, "Lives: " .. GetRemainingLivesString(remaining_lives))
+	local lives_label = GameTextGet("$dead_isnt_dead_enhanced_lives")
+    GuiText(_gui, _gui_x, _gui_y, lives_label .. " " .. GetRemainingLivesString(remaining_lives))
 end
 	
 

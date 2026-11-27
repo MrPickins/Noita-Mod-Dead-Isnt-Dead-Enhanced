@@ -12,6 +12,9 @@ function collision_trigger(player_id)
 	((respawn_position_x - rpx) ^ 2 + (respawn_position_y - rpy) ^ 2) > 100 then	-- dist^2>10^2
 		GlobalsSetValue(RESPAWN_X_GLOBAL, tostring(rpx))
 		GlobalsSetValue(RESPAWN_Y_GLOBAL, tostring(rpy))
-		GamePrintImportant("Checkpoint Set.", "You will respawn here when you die.")
+		GamePrintImportant(
+			GameTextGet("$dead_isnt_dead_enhanced_checkpoint_set"),
+			GameTextGet("$dead_isnt_dead_enhanced_checkpoint_set_desc")
+		)
 	end
 end
