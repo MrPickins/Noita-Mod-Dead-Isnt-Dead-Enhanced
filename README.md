@@ -7,6 +7,16 @@ This is a continuation of [qm's classic "Dead Isn't Dead"](https://steamcommunit
 ### Note:
 Due to the way multiplayer mods handle world and player states, this will probably not work with them (please let me know if you get it to work). If and when I have time, I'll likely need a separate mod for multiplayer scenarios.
 
+## Installation:
+
+### Steam Workshop (Recommended)
+Subscribe on the [Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3727486832) and enable **Dead Isn't Dead: Enhanced** in Noita's in-game Mods menu.
+
+### Manual Installation (GOG / Non-Steam)
+1. Download `dead_isnt_dead_enhanced.zip` from the [**Latest Release**](https://github.com/MrPickins/Noita-Mod-Dead-Isnt-Dead-Enhanced/releases/latest) page.
+2. Extract the archive directly into your `Noita/mods/` folder (so that `init.lua` ends up at `Noita/mods/dead_isnt_dead_enhanced/init.lua`).
+3. Launch Noita, open the **Mods** menu, and enable **Dead Isn't Dead: Enhanced** (allow unsafe/external mods if prompted).
+
 ## How It Works:
 * **Checkpoints:** Checkpoints remain mapped to the perk reroll scales, still visually altered to display a golden ankh. Simply walk near a scale to lock in your respawn location.
 * **Perk Synergy:** Operates after both native perks: Saving Grace and Extra Life.
