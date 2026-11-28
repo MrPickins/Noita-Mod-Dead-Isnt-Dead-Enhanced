@@ -31,7 +31,7 @@ You can now customize your extra life mechanics directly from the Noita mod sett
 ## AI Usage Disclosure
 Localization and some helper functions were implemented using AI tools. Core logic is hand-written.
 
-## License & Credits:
-A big thanks to qm for creating the original Dead Isn't Dead mod and making so much more of the game accessible (it helped me immensely in the beginning). 
-
-Following the original project's community discussions, this enhanced continuation carries the same open license. Feel free to enjoy, adapt, and build upon this code (I hope it's easy to understand)!
+## License & Credits
+* **Original Mod:** Created by **qm** — [Dead Isn't Dead on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2007426411).
+* **License:** Per qm's discussion posts on the original Steam Workshop page, *Dead Isn't Dead* carries an implied MIT License. This enhanced continuation is released under the same [MIT License](LICENSE).
+* A big thanks to qm for creating the original Dead Isn't Dead mod and making so much more of the game accessible (it helped me immensely in the beginning). 
